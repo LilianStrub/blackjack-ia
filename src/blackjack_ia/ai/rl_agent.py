@@ -117,6 +117,12 @@ class QLearningAgent:
         self.trained_episodes = 0
         self.curve = TrainingCurve()
 
+    @property
+    def known_states(self) -> int:
+        """Nombre d'états (total, soft, carte croupier) déjà rencontrés à
+        l'entraînement — indicateur de couverture de la Q-table."""
+        return len(self._q)
+
     # ------------------------------------------------------------------ #
     # Entraînement
     # ------------------------------------------------------------------ #
