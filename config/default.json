@@ -1,0 +1,29 @@
+{
+  "rules": {
+    "num_decks": 6,
+    "penetration": 0.75,
+    "blackjack_payout": 1.5,
+    "dealer_hits_soft_17": false,
+    "double_after_split": true,
+    "surrender_allowed": true,
+    "resplit_aces": false,
+    "max_splits": 3,
+    "min_bet": 1.0,
+    "max_bet": 500.0,
+    "starting_bankroll": 1000.0
+  },
+  "rl_training": {
+    "episodes": 500000,
+    "alpha_start": 0.10,
+    "alpha_end": 0.01,
+    "epsilon_start": 1.0,
+    "epsilon_end": 0.05,
+    "epsilon_decay_episodes": 400000,
+    "gamma": 1.0,
+    "seed": 42
+  },
+  "evaluation": {
+    "default_hands": 20000,
+    "seed": 123
+  }
+}

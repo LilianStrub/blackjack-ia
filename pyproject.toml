@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=64.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "blackjack-ia"
+version = "1.0.0"
+description = "Laboratoire d'agents IA pour le Blackjack : solveur par recherche/programmation dynamique (expectiminimax) et agent par apprentissage par renforcement (Monte Carlo control), comparés à des références classiques."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "Projet NFP106 (Intelligence Artificielle Libre) — CNAM"}]
+keywords = ["blackjack", "intelligence-artificielle", "recherche", "expectiminimax", "reinforcement-learning", "monte-carlo"]
+dependencies = ["rich>=13.0", "pyfiglet>=1.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0"]
+viz = ["matplotlib>=3.7"]
+
+[project.scripts]
+blackjack-ia = "blackjack_ia.__main__:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["blackjack_ia*"]

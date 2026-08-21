@@ -1,0 +1,12 @@
+# Dépendances d'exécution : uniquement l'affichage CLI (rich + pyfiglet).
+# Tout le moteur de jeu et toute la couche IA (solveur, agent RL, évaluation)
+# reposent uniquement sur la bibliothèque standard de Python 3.10+.
+rich>=13.0
+pyfiglet>=1.0
+
+# Pour développer et lancer les tests :
+#   pytest>=7.0
+#
+# Optionnel, uniquement pour régénérer le graphique de la courbe
+# d'apprentissage dans docs/ (scripts/plot_training.py) :
+#   matplotlib>=3.7

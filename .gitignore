@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+*.egg
+build/
+dist/
+.eggs/
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Environnements virtuels
+venv/
+.venv/
+env/
+ENV/
+
+# IDE / outils
+.idea/
+.vscode/
+.claude/
+*.swp
+*.swo
+
+# Logs
+logs/
+*.log
+
+# Artefacts d'entraînement volumineux (régénérables via scripts/train_rl.py)
+data/*.json.bak
+
+# OS
+.DS_Store
+Thumbs.db
