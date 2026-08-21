@@ -66,10 +66,27 @@ def _sample_card_value(rng: random.Random) -> int:
 
 def _play_dealer(up_value: int, hit_soft_17: bool, rng: random.Random) -> int:
     """Simule le tour du croupier (règle fixe) ; renvoie son total final
-    (> 21 signifie qu'il a brûlé)."""
+    (> 21 signifie qu'il a brûlé).
+
+    Au moment où cette fonction est appelée, on est toujours dans un cas où
+    la manche n'aurait pas déjà pris fin sur un Blackjack croupier (voir
+    ``game.Round``, qui vérifie ce cas avant toute autre résolution — ici,
+    ``_train_one_episode`` fait implicitement de même : elle ne consulte
+    jamais le croupier avant d'avoir traité le joueur). Quand la carte
+    visible est un As ou une carte à 10, on exclut donc, sur le premier
+    tirage seulement, la valeur qui compléterait un Blackjack (par rejet :
+    on retire ce tirage sans biaiser les autres probabilités) — sans quoi
+    le croupier serait entraîné/évalué comme artificiellement plus fort
+    qu'il ne l'est réellement à ce point de la manche (voir la même
+    correction, plus détaillée, dans ``dealer_probs.dealer_distribution_from_upcard``)."""
     total, soft = up_value, up_value == 11
+    excluded = 10 if up_value == 11 else (11 if up_value == 10 else None)
     while total < 17 or (total == 17 and soft and hit_soft_17):
         card = _sample_card_value(rng)
+        if excluded is not None:
+            while card == excluded:
+                card = _sample_card_value(rng)
+            excluded = None  # ne s'applique qu'au tout premier tirage.
         total, soft, bust = add_card_value(total, soft, card)
         if bust:
             return total

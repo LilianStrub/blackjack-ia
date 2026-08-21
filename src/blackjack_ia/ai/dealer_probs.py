@@ -24,6 +24,8 @@ from typing import Dict, Union
 
 from .mdp import CARD_PROBS, add_card_value
 
+_CARD_PROB_BY_VALUE = dict(CARD_PROBS)
+
 #: Clé d'issue pour un croupier brûlé (dépassement de 21).
 BUST = "bust"
 
@@ -60,8 +62,40 @@ def dealer_final_distribution(total: int, soft: bool, hit_soft_17: bool) -> Deal
     return distribution
 
 
+@lru_cache(maxsize=None)
 def dealer_distribution_from_upcard(up_value: int, hit_soft_17: bool) -> DealerOutcome:
     """Distribution du total final du croupier connaissant seulement sa
-    carte visible (avant qu'il ne tire ses cartes suivantes)."""
-    soft = up_value == 11
-    return dealer_final_distribution(up_value, soft, hit_soft_17)
+    carte visible, **au moment où le joueur doit décider**.
+
+    Point important, facile à rater : à cet instant précis, on sait déjà
+    que le croupier n'a *pas* de Blackjack naturel — sinon la manche se
+    serait terminée avant même que le joueur n'ait à agir (voir
+    ``game.Round.play``, qui vérifie ``dealer_bj`` avant d'appeler
+    ``player.decide()``). Quand la carte visible est un As ou une carte à
+    10, il faut donc exclure la carte cachée qui aurait complété un
+    Blackjack, et renormaliser sur les 12 valeurs restantes — sans quoi le
+    croupier est artificiellement modélisé plus fort qu'il ne l'est
+    réellement à ce point de la manche (une main comme un 17 dur contre un
+    As en paraîtrait, à tort, mauvaise : *ne pas* corriger ce biais menait
+    à recommander l'abandon d'un 17, une erreur grossière qui a servi de
+    test de non-régression, voir ``tests/test_dealer_probs.py``).
+    """
+    if up_value not in (10, 11):
+        return dealer_final_distribution(up_value, up_value == 11, hit_soft_17)
+
+    excluded_value = 10 if up_value == 11 else 11
+    remaining_mass = 1.0 - _CARD_PROB_BY_VALUE[excluded_value]
+
+    distribution: DealerOutcome = {}
+    for card_value, p in CARD_PROBS:
+        if card_value == excluded_value:
+            continue
+        weight = p / remaining_mass
+        new_total, new_soft, bust = add_card_value(up_value, up_value == 11, card_value)
+        if bust:
+            distribution[BUST] = distribution.get(BUST, 0.0) + weight
+            continue
+        sub = dealer_final_distribution(new_total, new_soft, hit_soft_17)
+        for outcome, sub_p in sub.items():
+            distribution[outcome] = distribution.get(outcome, 0.0) + weight * sub_p
+    return distribution
