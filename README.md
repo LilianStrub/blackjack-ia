@@ -17,11 +17,13 @@
 4. [Installation](#installation)
 5. [Lancement](#lancement)
 6. [Exemples d'utilisation](#exemples-dutilisation)
-7. [Lien avec le cours](#lien-avec-le-cours)
-8. [Architecture du projet](#architecture-du-projet)
-9. [Tests](#tests)
-10. [Limites et pistes d'amélioration](#limites-et-pistes-damélioration)
-11. [Usage IA](#usage-ia)
+7. [Comment lire et exploiter les résultats](#comment-lire-et-exploiter-les-résultats)
+8. [Lien avec le cours](#lien-avec-le-cours)
+9. [Architecture du projet](#architecture-du-projet)
+10. [Tests](#tests)
+11. [Support de soutenance](#support-de-soutenance)
+12. [Limites et pistes d'amélioration](#limites-et-pistes-damélioration)
+13. [Usage IA](#usage-ia)
 
 ---
 
@@ -209,6 +211,63 @@ quatre modes de la CLI, ~5 minutes, voir la section démo de l'oral)*
 
 ---
 
+## Comment lire et exploiter les résultats
+
+Chaque mode répond à une question différente ; voici ce que chacun apporte
+concrètement, au-delà du nombre affiché à l'écran.
+
+**Menu 4 (interroger le solveur) — un conseil jouable à une vraie table.**
+Le panneau donne l'EV de *chaque* action envisageable sur *votre* main
+précise, pas une moyenne. L'action recommandée (flèche `->`) est celle à
+jouer : l'écart entre deux EV vous dit aussi *à quel point* une erreur
+coûterait cher (ex. jouer « Tirer » au lieu de « Abandonner » sur 16 contre 10
+coûte environ 4 % de mise en plus par manche, sur la durée). C'est l'usage le
+plus direct du projet : n'importe qui peut taper sa main et repartir avec une
+décision optimale, sans rien connaître de l'algorithme derrière.
+
+**Menu 2 (comparer les agents) — juger objectivement une politique de jeu.**
+Deux nombres à retenir :
+- **EV / mise** mesure la perte moyenne réelle par manche jouée (le casino a
+  toujours un avantage structurel — une EV proche de 0, par ex. -0.2 à
+  -0.5 %, est déjà un excellent résultat, pas un signe d'échec).
+- **Accord vs solveur** mesure, décision par décision, à quel point une
+  politique *apprise* (l'agent Q-learning) ou *publiée* (la stratégie de
+  base) se rapproche de la politique *calculée exactement* (le solveur). Un
+  accord de 92 % signifie concrètement qu'1 décision sur ~12 s'écarte de
+  l'optimum — c'est ce qui explique l'essentiel de l'écart d'EV entre
+  l'agent et le solveur.
+
+À utiliser pour comparer deux entraînements entre eux (plus ou moins
+d'épisodes, seed différente), ou pour vérifier qu'un agent n'a pas régressé
+après une modification du code.
+
+La simulation demande une **graine du sabot** (Entrée = `123` par défaut) :
+avec la même graine et le même nombre de mains, le résultat est
+**volontairement identique à chaque lancement** (reproductible — ce sont les
+chiffres cités plus haut). Tapez `r` pour tirer une graine différente à
+chaque fois et voir varier le résultat d'un lancement à l'autre (utile pour
+se convaincre qu'un bon score n'est pas un coup de chance isolé, ou pour
+mesurer combien le classement bouge à petit nombre de mains).
+
+**Menu 3 (entraîner) — voir l'apprentissage se stabiliser, pas juste
+attendre la fin.** La récompense moyenne affichée à chaque palier doit
+d'abord bouger beaucoup (l'agent explore, epsilon est élevé), puis se
+stabiliser sous 0 à mesure qu'epsilon décroît. Si elle continue à osciller
+fortement en fin d'entraînement, l'agent n'a pas fini de converger —
+augmentez le nombre d'épisodes plutôt que de vous fier au dernier chiffre
+affiché. Une fois entraîné, le réflexe naturel est menu 2 (mesurer l'écart au
+solveur) puis menu 1 (le regarder jouer).
+
+**Menu 1 (regarder un agent jouer) — repérer les décisions
+contre-intuitives.** Un agent qui tire sur un total de 16, ou double sur une
+main « faible » en apparence, ne se trompe pas : c'est souvent le signe d'une
+décision mathématiquement correcte malgré le risque apparent. Le bon réflexe
+est de noter la main qui surprend, puis d'aller la vérifier en détail au
+menu 4 pour voir *pourquoi* (quelles EV, quel écart) plutôt que d'en rester à
+l'impression.
+
+---
+
 ## Lien avec le cours
 
 | Notion du cours | Où dans ce projet |
@@ -266,6 +325,30 @@ l'agent Q-learning (reproductibilité, progression de l'apprentissage,
 persistance), les adaptateurs de stratégies, le moteur de jeu (règlement
 des gains, split, règle du croupier S17/H17, remélange), et le harnais
 d'évaluation.
+
+---
+
+## Support de soutenance
+
+Le support de soutenance est versionné dans `docs/` :
+
+- [`Presentation_Blackjack_IA.pptx`](docs/Presentation_Blackjack_IA.pptx) —
+  le diaporama (26 diapos, structuré selon §5 du sujet : contexte, démo,
+  architecture, les deux agents IA pas à pas, le bug trouvé et corrigé,
+  validation, limites, bilan, usage de l'IA, questions) ;
+- [`Notes_presentateur.md`](docs/Notes_presentateur.md) — les notes de
+  présentateur, une section par diapo (durée indicative, ce qu'il faut dire,
+  questions probables et éléments de réponse) ;
+- [`presentation.md`](docs/presentation.md) — la version brouillon initiale
+  (mêmes idées, format Markdown simple) ayant servi de base au diaporama.
+
+Les deux premiers fichiers sont produits par un script reproductible — pour
+les régénérer après modification du contenu :
+
+```bash
+pip install python-pptx        # ou : pip install -e ".[dev]"
+python docs/generate_slides.py
+```
 
 ---
 
